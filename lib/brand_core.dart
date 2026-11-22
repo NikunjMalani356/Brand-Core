@@ -1,0 +1,16 @@
+/// Shared look and building blocks for the math-games brand family
+/// (Math Solitaire, Math Sort Tube, Number Match).
+///
+/// ```dart
+/// import 'package:brand_core/brand_core.dart';
+///
+/// MaterialApp(theme: buildTheme(), ...);
+/// Text('Level 3', style: T.title(34, color: C.blue));
+/// PillButton(label: 'Play', onTap: start);
+/// ```
+library;
+
+export 'src/effects.dart';
+export 'src/family.dart';
+export 'src/theme.dart';
+export 'src/widgets.dart';
