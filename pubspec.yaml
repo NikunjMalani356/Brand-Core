@@ -1,6 +1,6 @@
 name: brand_core
-description: "Shared theme, widgets, effects and brand-family card for the math games (Math Solitaire, Math Sort Tube, Number Match)."
-version: 0.1.0
+description: "Shared theme, widgets, effects and brand-family card for the math games (Math Solitaire, Math Sort Tube, Number Match, Cross Math)."
+version: 0.2.0
 homepage: https://github.com/NikunjMalani356/brand-core
 publish_to: none
 

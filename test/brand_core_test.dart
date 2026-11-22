@@ -22,6 +22,7 @@ void main() {
     expect(find.text('Math Solitaire'), findsOneWidget);
     expect(find.text('Math Sort Tube'), findsOneWidget);
     expect(find.text('Number Match'), findsNothing);
+    expect(find.text('Cross Math'), findsOneWidget);
   });
 
   test('family game ids are unique', () {

@@ -1,5 +1,5 @@
 /// Shared look and building blocks for the math-games brand family
-/// (Math Solitaire, Math Sort Tube, Number Match).
+/// (Math Solitaire, Math Sort Tube, Number Match, Cross Math).
 ///
 /// ```dart
 /// import 'package:brand_core/brand_core.dart';

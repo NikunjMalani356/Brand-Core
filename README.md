@@ -1,7 +1,7 @@
 # brand_core
 
 Shared look and building blocks for the math-games brand family:
-Math Solitaire, Math Sort Tube and Number Match.
+Math Solitaire, Math Sort Tube, Number Match and Cross Math.
 
 ## What's inside
 | File | Contents |
@@ -19,7 +19,7 @@ dependencies:
   brand_core:
     git:
       url: https://github.com/NikunjMalani356/brand-core.git
-      ref: v0.1.0
+      ref: v0.2.0
 ```
 
 ```dart

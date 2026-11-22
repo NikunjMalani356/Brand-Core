@@ -43,6 +43,13 @@ const familyGames = [
     tagline: 'Pair numbers that match or make 10',
     androidPackage: 'com.predmeinfotech.numbermatch',
   ),
+  FamilyGame(
+    id: 'cross_math',
+    name: 'Cross Math',
+    badge: '+?',
+    tagline: 'Crossword sums with one logical answer',
+    androidPackage: 'com.predmeinfotech.crossmath',
+  ),
 ];
 
 /// "More math games from us" list for the settings screen.
