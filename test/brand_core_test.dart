@@ -30,6 +30,28 @@ void main() {
     expect(ids.length, familyGames.length);
   });
 
+  test('interstitial rules follow the game policy', () async {
+    // Desktop/tests: init only stores the policy and completes at once.
+    await AdService.instance.init(policy: const AdPolicy(interstitialMinLevel: 5, interstitialEvery: 3));
+    final ads = AdService.instance;
+    bool ok({int level = 5, int since = 3, bool removeAds = false, bool first = false}) =>
+        ads.shouldShowInterstitial(level: level, levelsSince: since, removeAds: removeAds, firstSession: first);
+    expect(ok(), isTrue);
+    expect(ok(level: 4), isFalse);
+    expect(ok(since: 2), isFalse);
+    expect(ok(removeAds: true), isFalse);
+    expect(ok(first: true), isFalse);
+    await ads.ready;
+    expect(ads.supported, isFalse);
+  });
+
+  testWidgets('banner slot takes no space where ads cannot run', (tester) async {
+    await tester.pumpWidget(wrap(const Column(children: [Text('game'), BannerSlot()])));
+    expect(tester.getSize(find.byType(BannerSlot)).height, 0);
+    await tester.pumpWidget(wrap(const Column(children: [Text('game'), BannerSlot(removeAds: true)])));
+    expect(tester.getSize(find.byType(BannerSlot)).height, 0);
+  });
+
   testWidgets('effects run to completion', (tester) async {
     var done = false;
     await tester.pumpWidget(

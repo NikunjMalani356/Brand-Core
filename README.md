@@ -9,6 +9,9 @@ Math Solitaire, Math Sort Tube, Number Match and Cross Math.
 | `src/theme.dart` | Palette `C`, game-surface tokens `K`, text styles `T` (Inter + Space Grotesk), `buildTheme()`, system bar styles |
 | `src/widgets.dart` | `AppBackground`, `AppCard`, `PillButton`, `RoundTool`, `BlueIconButton`, `StarIcon`, `showAppDialog`, `DialogCard` |
 | `src/effects.dart` | `Entrance`, `MatchBurst`, `Confetti`, `Pulse` |
+| `src/remote_config_service.dart`, `src/connectivity_service.dart` | Firebase Remote Config (one `data` JSON) and a real internet check |
+| `src/ads.dart` | `AdService` + `AdPolicy`: banner, rewarded, interstitial; Remote Config `isEnable` and ad unit ids |
+| `src/banner_slot.dart` | `BannerSlot`: 320 × 50 banner pinned to the bottom of a screen |
 | `src/family.dart` | `familyGames` list and `FamilyGamesCard` ("More math games from us") |
 
 Game-specific code (boards, solvers, cards, deals) stays in each game.

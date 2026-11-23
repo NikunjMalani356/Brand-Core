@@ -10,7 +10,11 @@
 /// ```
 library;
 
+export 'src/ads.dart';
+export 'src/banner_slot.dart';
+export 'src/connectivity_service.dart';
 export 'src/effects.dart';
 export 'src/family.dart';
+export 'src/remote_config_service.dart';
 export 'src/theme.dart';
 export 'src/widgets.dart';
