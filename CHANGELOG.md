@@ -1,3 +1,9 @@
+## 0.4.0
+
+* `CoinChip` and `BrandTabBar` (+ `BrandTab`): the coin chip and the bottom tab bar
+  the family shares. Put `BannerSlot` under the tab bar in one shell so tabs
+  never rebuild the ad.
+
 ## 0.3.0
 
 * `RemoteConfigService` and `ConnectivityService` (one `data` JSON parameter).

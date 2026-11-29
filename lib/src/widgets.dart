@@ -295,3 +295,130 @@ class DialogCard extends StatelessWidget {
     );
   }
 }
+
+/// Small gold coin + amount chip. [onAdd] adds a round "+" button.
+class CoinChip extends StatelessWidget {
+  const CoinChip({super.key, required this.coins, this.onAdd, this.color = C.surface, this.textColor = C.ink});
+
+  final int coins;
+  final VoidCallback? onAdd;
+
+  /// Chip background and amount colour, for dark screens.
+  final Color color;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: '$coins coins',
+      child: Container(
+        height: 40,
+        padding: EdgeInsets.only(left: 6, right: onAdd == null ? 14 : 4),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20), boxShadow: softShadow),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: const BoxDecoration(color: C.gold, shape: BoxShape.circle),
+              alignment: Alignment.center,
+              child: const Icon(Icons.star_rounded, size: 18, color: C.white),
+            ),
+            const SizedBox(width: 8),
+            ExcludeSemantics(child: Text('$coins', style: T.body(16, weight: FontWeight.w700, color: textColor))),
+            if (onAdd != null) ...[
+              const SizedBox(width: 6),
+              Material(
+                color: C.blueSoft,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onAdd,
+                  child: const SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: Icon(Icons.add_rounded, size: 20, color: C.blue, semanticLabel: 'Get more coins'),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One tab of a [BrandTabBar].
+class BrandTab {
+  const BrandTab(this.icon, this.label);
+  final IconData icon;
+  final String label;
+}
+
+/// The bottom tab bar the whole family shares: a white strip with a hairline on
+/// top, icon over label, the active tab in brand blue. Put the banner ad under
+/// it, in the same `bottomNavigationBar` column, so switching tabs never builds
+/// a new ad.
+class BrandTabBar extends StatelessWidget {
+  const BrandTabBar({
+    super.key,
+    required this.tabs,
+    required this.current,
+    required this.onSelect,
+    this.surface = C.surface,
+    this.line = C.line,
+    this.muted = C.muted,
+  });
+
+  final List<BrandTab> tabs;
+  final int current;
+  final ValueChanged<int> onSelect;
+  final Color surface;
+  final Color line;
+  final Color muted;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: surface,
+        border: Border(top: BorderSide(color: line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 68,
+          child: Row(
+            children: [
+              for (var i = 0; i < tabs.length; i++)
+                Expanded(
+                  child: Semantics(
+                    selected: i == current,
+                    button: true,
+                    label: tabs[i].label,
+                    excludeSemantics: true,
+                    child: InkWell(
+                      onTap: () => onSelect(i),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(tabs[i].icon, color: i == current ? C.blue : muted, size: 28),
+                          const SizedBox(height: 2),
+                          Text(
+                            tabs[i].label,
+                            style: T.body(13, weight: FontWeight.w600, color: i == current ? C.blue : muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
