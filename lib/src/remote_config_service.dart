@@ -19,36 +19,69 @@ import 'connectivity_service.dart';
 ///   }
 /// }
 /// ```
-/// Optional ad unit id keys per platform: `rewarded`, `interstitial`, `banner`,
-/// `rewardedInt`. Read one section with [getConfigDataByKey] (`key: 'ads'`).
-/// App updates use a second parameter, `update_info` (see [getUpdateInfo]).
+/// Read one section with [section] (at once, from the last values fetched) or
+/// [getConfigDataByKey]. App updates use a second parameter, `update_info`
+/// (see [getUpdateInfo]).
 class RemoteConfigService {
   RemoteConfigService._privateConstructor();
 
   static final RemoteConfigService instance = RemoteConfigService._privateConstructor();
 
-  Future<void> setUpRemoteConfig() async {
+  Future<void>? _setup;
+
+  /// Fetches the newest values once per app run. Never throws. Callers that
+  /// arrive while it runs wait for the same fetch.
+  Future<void> setUpRemoteConfig() => _setup ??= _fetch();
+
+  Future<void> _fetch() async {
     try {
-      if (!await ConnectivityService.instance.checkConnection()) return;
       final remoteConfig = FirebaseRemoteConfig.instance;
       await remoteConfig.setConfigSettings(
-        RemoteConfigSettings(fetchTimeout: Duration.zero, minimumFetchInterval: Duration.zero),
+        RemoteConfigSettings(
+          fetchTimeout: const Duration(seconds: 10),
+          // Release builds must not ask the server on every launch.
+          minimumFetchInterval: kDebugMode ? Duration.zero : const Duration(hours: 1),
+        ),
       );
       await remoteConfig.ensureInitialized();
+      if (!await ConnectivityService.instance.checkConnection()) {
+        // Offline: keep what was fetched earlier, and try again next time.
+        _setup = null;
+        return;
+      }
       await remoteConfig.fetchAndActivate();
     } catch (e) {
       debugPrint('Error fetching remote config: $e');
     }
   }
 
+  /// One section of the `data` JSON from the values already on the phone, or
+  /// null. Works offline and never waits.
+  Map<String, dynamic>? section(String key, {String baseKey = 'data'}) {
+    try {
+      final value = decodeSection(FirebaseRemoteConfig.instance.getString(baseKey), key);
+      return value is Map<String, dynamic> ? value : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The value of [key] inside a JSON string, or null when it is not there.
+  static Object? decodeSection(String raw, String key) {
+    if (raw.trim().isEmpty) return null;
+    try {
+      final json = jsonDecode(raw);
+      return json is Map<String, dynamic> ? json[key] : null;
+    } on FormatException catch (e) {
+      debugPrint('Remote Config data is not valid JSON: $e');
+      return null;
+    }
+  }
+
   /// One section of the `data` JSON (or of [baseKey]'s JSON), or null.
   Future<dynamic> getConfigDataByKey({required String key, String? baseKey}) async {
     try {
-      if (!await ConnectivityService.instance.checkConnection()) return null;
-      final raw = FirebaseRemoteConfig.instance.getString(baseKey ?? 'data');
-      if (raw.trim().isEmpty) return null;
-      final Map<String, dynamic> json = jsonDecode(raw);
-      return json[key];
+      return decodeSection(FirebaseRemoteConfig.instance.getString(baseKey ?? 'data'), key);
     } catch (e) {
       debugPrint('Error in getConfigDataByKey: $e');
       return null;

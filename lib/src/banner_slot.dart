@@ -20,13 +20,14 @@ import 'theme.dart';
 /// )
 /// ```
 class BannerSlot extends StatefulWidget {
-  const BannerSlot({super.key, this.removeAds = false, this.color = C.surface});
+  const BannerSlot({super.key, this.removeAds = false, this.color});
 
-  /// True once the player bought "Remove Ads".
+  /// True once the player bought "Remove Ads" (and in the ad-free first
+  /// session). No ad is requested while this is true.
   final bool removeAds;
 
-  /// Background behind the banner.
-  final Color color;
+  /// Background behind the banner. Defaults to the palette's surface colour.
+  final Color? color;
 
   @override
   State<BannerSlot> createState() => _BannerSlotState();
@@ -38,16 +39,33 @@ class _BannerSlotState extends State<BannerSlot> {
 
   bool get _supported => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
+  bool _loading = false;
+
   @override
   void initState() {
     super.initState();
-    if (_supported) _load();
+    if (_supported && !widget.removeAds) _load();
+  }
+
+  @override
+  void didUpdateWidget(BannerSlot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.removeAds) {
+      _ad?.dispose();
+      _ad = null;
+      _loaded = false;
+    } else if (oldWidget.removeAds && _supported && _ad == null) {
+      _load();
+    }
   }
 
   Future<void> _load() async {
-    // Wait for Remote Config (ads on/off and the ad unit id).
+    if (_loading) return;
+    _loading = true;
+    // Wait for consent, Remote Config (ads on/off) and the ad unit id.
     await AdService.instance.ready;
-    if (!mounted) return;
+    _loading = false;
+    if (!mounted || widget.removeAds || _ad != null) return;
     final ad = AdService.instance.createBannerAd(
       listener: BannerAdListener(
         onAdLoaded: (_) {
@@ -74,7 +92,7 @@ class _BannerSlotState extends State<BannerSlot> {
     final ad = _ad;
     if (widget.removeAds || ad == null) return const SizedBox.shrink();
     return ColoredBox(
-      color: widget.color,
+      color: widget.color ?? C.surface,
       child: SizedBox(
         width: double.infinity,
         height: ad.size.height.toDouble(),

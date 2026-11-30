@@ -1,3 +1,15 @@
+## 0.6.0
+
+* Ads and Remote Config now match Number Sums' improved copy: `ConsentService`
+  (UMP + App Tracking), `AdService` paid events (`AdRevenue`, `onPaid`),
+  `updatePolicy`, `rewardedLoaded` / `canOfferReward`, interstitial retry and
+  `init(gatherConsent: ...)`. `RemoteConfigService` reads cached values offline
+  (`section`), fetches once per run with a real time limit.
+* `BannerSlot` stops requesting ads while ads are removed.
+* New: rewarded interstitial (`AdPolicy.rewardedInterstitial`,
+  `showRewardedInterstitial`, ad unit id from Remote Config key `rewardedInt`)
+  and `RemoteConfigService.getUpdateInfo()` (soft/force update from `update_info`).
+
 ## 0.5.0
 
 * `AdService`: rewarded interstitial (`AdPolicy.rewardedInterstitial`,

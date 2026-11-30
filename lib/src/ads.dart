@@ -39,6 +39,25 @@ class AdPolicy {
   static const betweenGamesOnly = AdPolicy(banner: false, rewarded: false, interstitialMinLevel: 5);
 }
 
+/// What one ad impression was worth.
+class AdRevenue {
+  const AdRevenue({
+    required this.format,
+    required this.adUnitId,
+    required this.value,
+    required this.currency,
+    this.source,
+  });
+
+  final String format;
+  final String adUnitId;
+
+  /// In [currency] units (not micros).
+  final double value;
+  final String currency;
+  final String? source;
+}
+
 /// Ads for every game in the family.
 ///
 /// Remote Config decides whether ads are on (`isEnable`) and which ad unit ids
@@ -49,6 +68,7 @@ class AdPolicy {
 /// ```dart
 /// AdService.instance.init(
 ///   policy: const AdPolicy(),                       // or AdPolicy.betweenGamesOnly
+///   gatherConsent: ConsentService.instance.gather,  // UMP + App Tracking
 ///   onAdShown: (type, placement) => analytics.adShown(type, placement),
 /// );
 /// ```
@@ -58,9 +78,11 @@ class AdService {
 
   AdPolicy _policy = const AdPolicy();
   void Function(String type, String placement)? _onAdShown;
+  void Function(AdRevenue revenue)? _onPaid;
 
   bool _supported = false;
   bool _adsEnabled = true;
+  bool _started = false;
 
   /// False when Remote Config turned ads off (`isEnable: 0`).
   bool get isAdsEnabled => _adsEnabled;
@@ -70,10 +92,27 @@ class AdService {
 
   AdPolicy get policy => _policy;
 
+  /// Changes the rules while the app runs, for example after Remote Config
+  /// delivered new numbers.
+  void updatePolicy(AdPolicy policy) => _policy = policy;
+
   final Completer<void> _ready = Completer<void>();
 
   /// Completes when the SDK and the Remote Config ids are ready.
   Future<void> get ready => _ready.future;
+
+  /// Changes whenever a rewarded ad becomes ready or is used up.
+  final ValueNotifier<bool> rewardedLoaded = ValueNotifier(false);
+
+  /// Whether a "watch an ad" button should be offered now.
+  ///
+  /// Where ads cannot run (desktop, tests) and in debug builds the button is
+  /// always offered so the flow can be tried.
+  bool get canOfferReward {
+    if (kDebugMode) return true;
+    if (!_supported) return false;
+    return !_adsEnabled || _rewardedAd != null;
+  }
 
   String _rewardedAdUnitId = _isIOS
       ? 'ca-app-pub-3940256099942544/1712485313'
@@ -99,25 +138,38 @@ class AdService {
 
   InterstitialAd? _interstitialAd;
   bool _isLoadingInterstitial = false;
+  Timer? _interstitialRetryTimer;
   DateTime? _lastInterstitial;
 
-  /// Remote Config, then the SDK, then the first ads. Never throws.
+  /// Remote Config, consent, then the SDK and the first ads. Never throws.
   /// Call it once, without awaiting, so the game never waits on ads.
+  ///
+  /// [gatherConsent] shows the privacy messages and returns whether ads may be
+  /// requested at all.
   Future<void> init({
     AdPolicy policy = const AdPolicy(),
+    Future<bool> Function()? gatherConsent,
     void Function(String type, String placement)? onAdShown,
+    void Function(AdRevenue revenue)? onPaid,
   }) async {
     _policy = policy;
     _onAdShown = onAdShown;
+    _onPaid = onPaid;
     if (!_isMobile) {
       if (!_ready.isCompleted) _ready.complete();
       return;
     }
+    if (_started) return;
+    _started = true;
     try {
       await RemoteConfigService.instance.setUpRemoteConfig();
+      await _loadAdConfiguration();
+      if (gatherConsent != null && !await gatherConsent()) {
+        // No consent to request ads: try again on the next launch.
+        return;
+      }
       await MobileAds.instance.initialize();
       _supported = true;
-      await _loadAdConfiguration();
       if (_policy.rewarded) _loadRewardedAd();
       if (_policy.interstitial) _loadInterstitialAd();
       if (_policy.rewardedInterstitial) _loadRewardedInterstitialAd();
@@ -150,32 +202,48 @@ class AdService {
     }
   }
 
+  OnPaidEventCallback _paid(String format, String adUnitId) => (ad, valueMicros, precision, currencyCode) {
+    _onPaid?.call(AdRevenue(format: format, adUnitId: adUnitId, value: valueMicros / 1000000, currency: currencyCode));
+  };
+
   // ------------------------------------------------------------ banner
 
   /// A banner for [size], or null when banners/ads are off.
   BannerAd? createBannerAd({AdSize size = AdSize.banner, required BannerAdListener listener}) {
     if (!_supported || !_adsEnabled || !_policy.banner) return null;
-    return BannerAd(size: size, adUnitId: _bannerAdUnitId, listener: listener, request: const AdRequest());
+    return BannerAd(
+      size: size,
+      adUnitId: _bannerAdUnitId,
+      listener: BannerAdListener(
+        onAdLoaded: listener.onAdLoaded,
+        onAdFailedToLoad: listener.onAdFailedToLoad,
+        onPaidEvent: _paid('banner', _bannerAdUnitId),
+      ),
+      request: const AdRequest(),
+    );
   }
 
   // ------------------------------------------------------------ rewarded
 
   void _loadRewardedAd() {
-    if (!_adsEnabled || _isLoadingRewarded || _rewardedAd != null) return;
+    if (!_supported || !_adsEnabled || !_policy.rewarded || _isLoadingRewarded || _rewardedAd != null) return;
     _isLoadingRewarded = true;
     RewardedAd.load(
       adUnitId: _rewardedAdUnitId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
+          ad.onPaidEvent = _paid('rewarded', _rewardedAdUnitId);
           _rewardedAd = ad;
           _isLoadingRewarded = false;
           _retryTimer?.cancel();
+          rewardedLoaded.value = true;
         },
         onAdFailedToLoad: (error) {
           debugPrint('Rewarded ad failed to load: $error');
           _rewardedAd = null;
           _isLoadingRewarded = false;
+          rewardedLoaded.value = false;
           _retryTimer?.cancel();
           _retryTimer = Timer(const Duration(seconds: 45), _loadRewardedAd);
         },
@@ -197,6 +265,7 @@ class AdService {
       return kDebugMode;
     }
     _rewardedAd = null;
+    rewardedLoaded.value = false;
     final done = Completer<bool>();
     var earned = false;
     ad.fullScreenContentCallback = FullScreenContentCallback(
@@ -219,13 +288,16 @@ class AdService {
   // ------------------------------------------------------------ rewarded interstitial
 
   void _loadRewardedInterstitialAd() {
-    if (!_adsEnabled || _isLoadingRewardedInt || _rewardedIntAd != null) return;
+    if (!_supported || !_adsEnabled || !_policy.rewardedInterstitial || _isLoadingRewardedInt || _rewardedIntAd != null) {
+      return;
+    }
     _isLoadingRewardedInt = true;
     RewardedInterstitialAd.load(
       adUnitId: _rewardedIntAdUnitId,
       request: const AdRequest(),
       rewardedInterstitialAdLoadCallback: RewardedInterstitialAdLoadCallback(
         onAdLoaded: (ad) {
+          ad.onPaidEvent = _paid('rewarded_interstitial', _rewardedIntAdUnitId);
           _rewardedIntAd = ad;
           _isLoadingRewardedInt = false;
           _rewardedIntRetryTimer?.cancel();
@@ -274,20 +346,26 @@ class AdService {
   // ------------------------------------------------------------ interstitial
 
   void _loadInterstitialAd() {
-    if (!_adsEnabled || _isLoadingInterstitial || _interstitialAd != null) return;
+    if (!_supported || !_adsEnabled || !_policy.interstitial || _isLoadingInterstitial || _interstitialAd != null) {
+      return;
+    }
     _isLoadingInterstitial = true;
     InterstitialAd.load(
       adUnitId: _interstitialAdUnitId,
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
+          ad.onPaidEvent = _paid('interstitial', _interstitialAdUnitId);
           _interstitialAd = ad;
           _isLoadingInterstitial = false;
+          _interstitialRetryTimer?.cancel();
         },
         onAdFailedToLoad: (error) {
           debugPrint('Interstitial ad failed to load: $error');
           _interstitialAd = null;
           _isLoadingInterstitial = false;
+          _interstitialRetryTimer?.cancel();
+          _interstitialRetryTimer = Timer(const Duration(seconds: 60), _loadInterstitialAd);
         },
       ),
     );
@@ -299,6 +377,7 @@ class AdService {
     required int levelsSince,
     required bool removeAds,
     required bool firstSession,
+    DateTime? now,
   }) =>
       _policy.interstitial &&
       _adsEnabled &&
@@ -306,18 +385,23 @@ class AdService {
       !firstSession &&
       level >= _policy.interstitialMinLevel &&
       levelsSince >= _policy.interstitialEvery &&
-      (_lastInterstitial == null || DateTime.now().difference(_lastInterstitial!) >= _policy.interstitialMinGap);
+      (_lastInterstitial == null ||
+          (now ?? DateTime.now()).difference(_lastInterstitial!) >= _policy.interstitialMinGap);
 
   /// Shows an interstitial if one is ready. Completes when it is closed.
   Future<bool> showInterstitial(String placement) async {
     final ad = _interstitialAd;
-    if (!_supported || !_adsEnabled || !_policy.interstitial || ad == null) return false;
+    if (!_supported || !_adsEnabled || !_policy.interstitial || ad == null) {
+      _loadInterstitialAd();
+      return false;
+    }
     _interstitialAd = null;
-    _lastInterstitial = DateTime.now();
     final done = Completer<bool>();
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (a) {
         a.dispose();
+        // The gap counts from the moment the player is back in the game.
+        _lastInterstitial = DateTime.now();
         _loadInterstitialAd();
         if (!done.isCompleted) done.complete(true);
       },
