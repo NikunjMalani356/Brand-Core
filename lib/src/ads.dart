@@ -12,6 +12,7 @@ class AdPolicy {
     this.banner = true,
     this.rewarded = true,
     this.interstitial = true,
+    this.rewardedInterstitial = false,
     this.interstitialMinLevel = 10,
     this.interstitialEvery = 3,
     this.interstitialMinGap = const Duration(seconds: 150),
@@ -25,6 +26,9 @@ class AdPolicy {
 
   /// Interstitial between games.
   final bool interstitial;
+
+  /// Rewarded interstitial (opt-in, like rewarded). Off by default.
+  final bool rewardedInterstitial;
 
   /// Interstitial only from this level, at most every N games and gap apart.
   final int interstitialMinLevel;
@@ -77,6 +81,9 @@ class AdService {
   String _interstitialAdUnitId = _isIOS
       ? 'ca-app-pub-3940256099942544/4411468910'
       : 'ca-app-pub-3940256099942544/1033173712';
+  String _rewardedIntAdUnitId = _isIOS
+      ? 'ca-app-pub-3940256099942544/6978759866'
+      : 'ca-app-pub-3940256099942544/5354046379';
   String _bannerAdUnitId = _isIOS ? 'ca-app-pub-3940256099942544/2934735716' : 'ca-app-pub-3940256099942544/6300978111';
 
   static bool get _isIOS => !kIsWeb && Platform.isIOS;
@@ -85,6 +92,10 @@ class AdService {
   RewardedAd? _rewardedAd;
   bool _isLoadingRewarded = false;
   Timer? _retryTimer;
+
+  RewardedInterstitialAd? _rewardedIntAd;
+  bool _isLoadingRewardedInt = false;
+  Timer? _rewardedIntRetryTimer;
 
   InterstitialAd? _interstitialAd;
   bool _isLoadingInterstitial = false;
@@ -109,6 +120,7 @@ class AdService {
       await _loadAdConfiguration();
       if (_policy.rewarded) _loadRewardedAd();
       if (_policy.interstitial) _loadInterstitialAd();
+      if (_policy.rewardedInterstitial) _loadRewardedInterstitialAd();
     } catch (e) {
       debugPrint('Ads init failed: $e');
     } finally {
@@ -132,6 +144,7 @@ class AdService {
       _rewardedAdUnitId = pick('rewarded') ?? _rewardedAdUnitId;
       _interstitialAdUnitId = pick('interstitial') ?? _interstitialAdUnitId;
       _bannerAdUnitId = pick('banner') ?? _bannerAdUnitId;
+      _rewardedIntAdUnitId = pick('rewardedInt') ?? _rewardedIntAdUnitId;
     } catch (e) {
       debugPrint('Error loading ad configuration: $e');
     }
@@ -199,6 +212,61 @@ class AdService {
       },
     );
     _onAdShown?.call('rewarded', placement);
+    await ad.show(onUserEarnedReward: (_, _) => earned = true);
+    return done.future;
+  }
+
+  // ------------------------------------------------------------ rewarded interstitial
+
+  void _loadRewardedInterstitialAd() {
+    if (!_adsEnabled || _isLoadingRewardedInt || _rewardedIntAd != null) return;
+    _isLoadingRewardedInt = true;
+    RewardedInterstitialAd.load(
+      adUnitId: _rewardedIntAdUnitId,
+      request: const AdRequest(),
+      rewardedInterstitialAdLoadCallback: RewardedInterstitialAdLoadCallback(
+        onAdLoaded: (ad) {
+          _rewardedIntAd = ad;
+          _isLoadingRewardedInt = false;
+          _rewardedIntRetryTimer?.cancel();
+        },
+        onAdFailedToLoad: (error) {
+          debugPrint('Rewarded interstitial failed to load: $error');
+          _rewardedIntAd = null;
+          _isLoadingRewardedInt = false;
+          _rewardedIntRetryTimer?.cancel();
+          _rewardedIntRetryTimer = Timer(const Duration(seconds: 45), _loadRewardedInterstitialAd);
+        },
+      ),
+    );
+  }
+
+  /// Shows a rewarded interstitial. Same rules as [showRewarded]; the result
+  /// is known only after the ad is closed.
+  Future<bool> showRewardedInterstitial(String placement) async {
+    if (!_supported) return kDebugMode;
+    if (!_adsEnabled) return true;
+    final ad = _rewardedIntAd;
+    if (ad == null) {
+      _loadRewardedInterstitialAd();
+      return kDebugMode;
+    }
+    _rewardedIntAd = null;
+    final done = Completer<bool>();
+    var earned = false;
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (a) {
+        a.dispose();
+        _loadRewardedInterstitialAd();
+        if (!done.isCompleted) done.complete(earned);
+      },
+      onAdFailedToShowFullScreenContent: (a, _) {
+        a.dispose();
+        _loadRewardedInterstitialAd();
+        if (!done.isCompleted) done.complete(false);
+      },
+    );
+    _onAdShown?.call('rewarded_interstitial', placement);
     await ad.show(onUserEarnedReward: (_, _) => earned = true);
     return done.future;
   }

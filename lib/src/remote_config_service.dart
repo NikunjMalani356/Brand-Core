@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'connectivity_service.dart';
 
@@ -17,7 +19,9 @@ import 'connectivity_service.dart';
 ///   }
 /// }
 /// ```
-/// Read one section with [getConfigDataByKey] (`key: 'ads'`).
+/// Optional ad unit id keys per platform: `rewarded`, `interstitial`, `banner`,
+/// `rewardedInt`. Read one section with [getConfigDataByKey] (`key: 'ads'`).
+/// App updates use a second parameter, `update_info` (see [getUpdateInfo]).
 class RemoteConfigService {
   RemoteConfigService._privateConstructor();
 
@@ -49,5 +53,45 @@ class RemoteConfigService {
       debugPrint('Error in getConfigDataByKey: $e');
       return null;
     }
+  }
+
+  /// The update rule for this platform when the installed app is older than
+  /// its `app_version`, else null (up to date, offline, or no config).
+  ///
+  /// Console parameter `update_info`:
+  /// ```json
+  /// {"android": {"update_type": "soft|force|none", "app_version": "1.2.0"},
+  ///  "ios":     {"update_type": "none", "app_version": "1.2.0"}}
+  /// ```
+  /// The game shows its own dialog from the returned map (extra keys such as
+  /// a message or store link pass through) and blocks on `update_type == 'force'`.
+  Future<Map<String, dynamic>?> getUpdateInfo() async {
+    try {
+      if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return null;
+      if (!await ConnectivityService.instance.checkConnection()) return null;
+      final raw = FirebaseRemoteConfig.instance.getString('update_info');
+      if (raw.trim().isEmpty) return null;
+      final Map<String, dynamic> all = jsonDecode(raw);
+      final platform = all[Platform.isAndroid ? 'android' : 'ios'];
+      if (platform is! Map<String, dynamic> || platform['update_type'] == 'none') return null;
+      final installed = (await PackageInfo.fromPlatform()).version;
+      return isVersionOlder(installed, platform['app_version'].toString()) ? platform : null;
+    } catch (e) {
+      debugPrint('Error in getUpdateInfo: $e');
+      return null;
+    }
+  }
+
+  /// True when version [a] is older than [b] (compared part by part, so
+  /// 1.10.0 is newer than 1.9.0).
+  @visibleForTesting
+  static bool isVersionOlder(String a, String b) {
+    List<int> parts(String v) => v.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+    final x = parts(a), y = parts(b);
+    for (var i = 0; i < 3; i++) {
+      final p = i < x.length ? x[i] : 0, q = i < y.length ? y[i] : 0;
+      if (p != q) return p < q;
+    }
+    return false;
   }
 }

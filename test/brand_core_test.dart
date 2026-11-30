@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  versionTests();
   setUpAll(() => T.useGoogleFonts = false);
 
   Widget wrap(Widget child) => MaterialApp(
@@ -75,5 +76,13 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     expect(done, isTrue);
     expect(find.text('hi'), findsOneWidget);
+  });
+}
+
+void versionTests() {
+  test('isVersionOlder compares part by part', () {
+    expect(RemoteConfigService.isVersionOlder('1.9.0', '1.10.0'), isTrue);
+    expect(RemoteConfigService.isVersionOlder('1.10.0', '1.9.0'), isFalse);
+    expect(RemoteConfigService.isVersionOlder('1.0.0', '1.0.0'), isFalse);
   });
 }

@@ -1,3 +1,10 @@
+## 0.5.0
+
+* `AdService`: rewarded interstitial (`AdPolicy.rewardedInterstitial`,
+  `showRewardedInterstitial`); unit id from Remote Config key `rewardedInt`.
+* `RemoteConfigService.getUpdateInfo()`: soft/force update rule from the
+  `update_info` parameter (compares versions part by part, so 1.10.0 > 1.9.0).
+
 ## 0.4.0
 
 * `CoinChip` and `BrandTabBar` (+ `BrandTab`): the coin chip and the bottom tab bar
