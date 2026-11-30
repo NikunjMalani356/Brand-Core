@@ -1,3 +1,9 @@
+## 0.7.0
+
+* Services from Number Sums, no visuals: `AdsManager` (when to show interstitials,
+  saved level count), `AnalyticsService` (ad revenue events), `Days`/`DayLog`
+  (daily challenge and streak), `KeyValueStore` (`GetStorageStore`, `MemoryStore`).
+
 ## 0.6.0
 
 * Ads and Remote Config now match Number Sums' improved copy: `ConsentService`

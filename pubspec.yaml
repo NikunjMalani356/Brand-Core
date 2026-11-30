@@ -1,6 +1,6 @@
 name: brand_core
 description: "Shared theme, widgets, effects and brand-family card for the math games (Math Solitaire, Math Sort Tube, Number Match, Cross Math)."
-version: 0.6.0
+version: 0.7.0
 homepage: https://github.com/NikunjMalani356/brand-core
 publish_to: none
 
@@ -12,6 +12,8 @@ dependencies:
   flutter:
     sdk: flutter
   connectivity_plus: ^7.3.2
+  firebase_analytics: ^13.1.0
+  firebase_core: ^5.2.0
   firebase_remote_config: ^7.1.0
   get: ^4.7.3
   get_storage: ^2.1.1
