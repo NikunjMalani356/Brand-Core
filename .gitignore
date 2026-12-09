@@ -29,3 +29,16 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 /build/
 /coverage/
+
+# Release signing and store keys (never commit)
+**/key.properties
+*.jks
+*.keystore
+# App Store Connect API keys / Apple certificates
+*.p8
+*.p12
+**/play-store-service-account.json
+
+# Firebase config files MUST be committed (needed by example/CI builds)
+!**/google-services.json
+!**/GoogleService-Info.plist
