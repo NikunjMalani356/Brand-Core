@@ -1,3 +1,13 @@
+## 0.8.0
+
+* Launch splash shared by the games: `BrandSplash` plays `TextSplash`
+  ("Vayro Games", Outfit font now bundled here) and then `IconSplash` (the app
+  icon; on the first launch a `ConsentCard` with Privacy Policy / Terms links
+  and a Continue button). The game saves the acceptance via `onAccept` and
+  passes `needsConsent: false` afterwards.
+* `openLegalPage(LegalPage.privacy | LegalPage.terms)`: opens the URL from the
+  Remote Config `data` JSON in the browser (adds `url_launcher`).
+
 ## 0.7.0
 
 * Services from Number Sums, no visuals: `AdsManager` (when to show interstitials,

@@ -21,5 +21,6 @@ export 'src/effects.dart';
 export 'src/family.dart';
 export 'src/key_value_store.dart';
 export 'src/remote_config_service.dart';
+export 'src/splash.dart';
 export 'src/theme.dart';
 export 'src/widgets.dart';
