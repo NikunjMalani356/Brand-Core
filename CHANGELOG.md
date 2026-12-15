@@ -1,3 +1,10 @@
+## 0.9.0
+
+* `HomeShell`: shared app shell with 2-3 tabs (`ShellTab`), `BrandTabBar` and one
+  `BannerSlot` under it; back on another tab returns to the first.
+* `HomeLayout`: shared Main tab (coins and icon buttons, Picture Reveal, game
+  hero, main button and two secondary buttons). Games pass their own widgets.
+
 ## 0.8.0
 
 * Launch splash shared by the games: `BrandSplash` plays `TextSplash`
