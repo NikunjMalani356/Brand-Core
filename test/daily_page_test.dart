@@ -32,5 +32,27 @@ void main() {
     expect(opened, isNull);
   });
 
+  testWidgets('DailyChallengesPage works without coins and shows a footer', (tester) async {
+    tester.view.physicalSize = const Size(390 * 3, 960 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DailyChallengesPage(
+          streak: 0,
+          firstDay: DateTime(2020),
+          isSolved: (_) => true,
+          resultLabel: 'Play again',
+          onPlay: (_, _) {},
+          onResult: (_, _) {},
+          footer: const Text('weekly'),
+        ),
+      ),
+    );
+    expect(find.byType(CoinChip), findsNothing);
+    expect(find.text('weekly'), findsOneWidget);
+    expect(find.textContaining('Play again'), findsOneWidget);
+  });
+
   test('prettyDate', () => expect(prettyDate(DateTime(2026, 12, 15)), 'December 15'));
 }

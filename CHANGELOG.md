@@ -1,3 +1,9 @@
+## 0.14.0
+
+* `DailyChallengesPage`: `coins` is optional (no chip), `resultLabel` / `resultIcon`
+  for the solved-day button ("Play again"), and a `footer` under the Play button.
+* `showBrandSettings`: `sections`, cards shown under the switch panel.
+
 ## 0.13.0
 
 * `HomeLayout`: `leading` (instead of the coin chip, e.g. a streak chip),
