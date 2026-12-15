@@ -47,4 +47,26 @@ void main() {
     expect(played, 1);
     expect(find.text('Relax'), findsOneWidget);
   });
+
+  testWidgets('HomeLayout accepts a leading widget instead of coins', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HomeLayout(
+          leading: const Text('streak 3'),
+          pictureAspect: 7 / 4.6,
+          pictureMaxWidth: 280,
+          topActions: const [],
+          picture: (_, w) => SizedBox(width: w, height: 40),
+          hero: const Text('hero'),
+          primaryLabel: 'Start Playing',
+          onPrimary: () {},
+          secondary: [
+            HomeAction(label: 'A', icon: Icons.tune_rounded, onTap: () {}),
+            HomeAction(label: 'B', icon: Icons.tune_rounded, onTap: () {}),
+          ],
+        ),
+      ),
+    );
+    expect(find.text('streak 3'), findsOneWidget);
+  });
 }

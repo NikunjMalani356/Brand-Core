@@ -110,16 +110,27 @@ class HomeAction {
 class HomeLayout extends StatelessWidget {
   const HomeLayout({
     super.key,
-    required this.coins,
+    this.coins,
+    this.leading,
     required this.topActions,
     required this.picture,
     required this.hero,
     required this.primaryLabel,
     required this.onPrimary,
     required this.secondary,
-  }) : assert(secondary.length == 2, 'two secondary buttons');
+    this.pictureAspect = 5 / 3.2,
+    this.pictureMaxWidth = 260,
+  }) : assert(secondary.length == 2, 'two secondary buttons'),
+       assert(coins != null || leading != null, 'give coins or a leading widget');
 
-  final int coins;
+  /// Shows the coin chip on the left of the top row. Use [leading] to show
+  /// something else there (a streak chip, say).
+  final int? coins;
+  final Widget? leading;
+
+  /// Width / height of the game's picture, and the widest it may be drawn.
+  final double pictureAspect;
+  final double pictureMaxWidth;
 
   /// Round icon buttons on the right of the top row, e.g. `BlueIconButton`.
   final List<Widget> topActions;
@@ -150,9 +161,9 @@ class HomeLayout extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(children: [CoinChip(coins: coins), const Spacer(), ...topActions]),
+                      Row(children: [leading ?? CoinChip(coins: coins!), const Spacer(), ...topActions]),
                       const SizedBox(height: 6),
-                      Center(child: picture(context, (box.maxHeight * 0.26 * 5 / 3.2).clamp(120.0, 260.0))),
+                      Center(child: picture(context, (box.maxHeight * 0.26 * pictureAspect).clamp(120.0, pictureMaxWidth))),
                       const Spacer(),
                       const SizedBox(height: 8),
                       hero,
