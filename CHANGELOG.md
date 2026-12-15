@@ -1,3 +1,8 @@
+## 0.13.0
+
+* `HomeLayout`: `leading` (instead of the coin chip, e.g. a streak chip),
+  `pictureAspect` and `pictureMaxWidth` for games whose picture is not 5 : 3.2.
+
 ## 0.12.0
 
 * `showBrandSettings` and `SettingToggle`: the settings / pause dialog every game
