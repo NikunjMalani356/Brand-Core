@@ -1,3 +1,10 @@
+## 0.10.0
+
+* `PictureAlbumPage`: the Picture Reveal album every game showed as its own copy.
+  The game passes its picture counts, names and a picture builder.
+* `RoundTool.labelColor` and `BlueIconButton.color`, so the games can drop their
+  own copies of `widgets.dart` and `theme.dart` and use these.
+
 ## 0.9.0
 
 * `HomeShell`: shared app shell with 2-3 tabs (`ShellTab`), `BrandTabBar` and one

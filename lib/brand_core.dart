@@ -11,6 +11,7 @@
 library;
 
 export 'src/ads.dart';
+export 'src/album.dart';
 export 'src/ads_manager.dart';
 export 'src/analytics.dart';
 export 'src/banner_slot.dart';
