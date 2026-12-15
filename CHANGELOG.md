@@ -1,3 +1,9 @@
+## 0.12.0
+
+* `showBrandSettings` and `SettingToggle`: the settings / pause dialog every game
+  copied. The game passes its switches, a How to play route and, if it has one,
+  an `extras` row (e.g. Money cards).
+
 ## 0.11.0
 
 * `DailyChallengesPage`: the Daily Challenge tab (month calendar, medals, streak,
