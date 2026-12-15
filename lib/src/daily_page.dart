@@ -40,15 +40,26 @@ String prettyDate(DateTime d) => '${monthNames[d.month - 1]} ${d.day}';
 class DailyChallengesPage extends StatefulWidget {
   const DailyChallengesPage({
     super.key,
-    required this.coins,
+    this.coins,
     required this.streak,
     required this.firstDay,
     required this.isSolved,
     required this.onPlay,
     required this.onResult,
+    this.resultLabel = 'Result',
+    this.resultIcon = Icons.emoji_events_rounded,
+    this.footer,
   });
 
-  final int coins;
+  /// Coin chip in the header; leave null for a game without coins.
+  final int? coins;
+
+  /// Button text for a solved day: "$resultLabel · December 15".
+  final String resultLabel;
+  final IconData resultIcon;
+
+  /// Extra content under the Play button (e.g. a second puzzle button).
+  final Widget? footer;
 
   /// Days in a row solved, shown with a flame when above zero.
   final int streak;
@@ -124,7 +135,7 @@ class _DailyChallengesPageState extends State<DailyChallengesPage> {
                       Text('${widget.streak}', style: T.body(17, weight: FontWeight.w700)),
                       const SizedBox(width: 12),
                     ],
-                    CoinChip(coins: widget.coins),
+                    if (widget.coins != null) CoinChip(coins: widget.coins!),
                   ],
                 ),
                 // The trophy takes whatever room is left (shrinks on short screens).
@@ -156,11 +167,11 @@ class _DailyChallengesPageState extends State<DailyChallengesPage> {
                 const SizedBox(height: 10),
                 PillButton(
                   icon: _playable(_selected)
-                      ? (selectedSolved ? Icons.emoji_events_rounded : Icons.play_arrow_rounded)
+                      ? (selectedSolved ? widget.resultIcon : Icons.play_arrow_rounded)
                       : Icons.lock_clock_rounded,
                   label: !_playable(_selected)
                       ? 'Opens ${prettyDate(_selected)}'
-                      : (selectedSolved ? 'Result · ${prettyDate(_selected)}' : 'Play ${prettyDate(_selected)}'),
+                      : (selectedSolved ? '${widget.resultLabel} · ${prettyDate(_selected)}' : 'Play ${prettyDate(_selected)}'),
                   enabled: _playable(_selected),
                   onTap: () {
                     if (selectedSolved) {
@@ -170,6 +181,7 @@ class _DailyChallengesPageState extends State<DailyChallengesPage> {
                     }
                   },
                 ),
+                if (widget.footer != null) ...[const SizedBox(height: 10), widget.footer!],
               ],
             ),
           ),

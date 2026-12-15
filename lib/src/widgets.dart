@@ -290,18 +290,21 @@ class DialogCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 380),
+      // Tall content scrolls instead of overflowing the screen.
+      constraints: BoxConstraints(maxWidth: 380, maxHeight: MediaQuery.sizeOf(context).height * 0.88),
       child: AppCard(
         radius: 28,
         padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ?top,
-            Text(title, textAlign: TextAlign.center, style: T.title(24)),
-            const SizedBox(height: 14),
-            ...children,
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ?top,
+              Text(title, textAlign: TextAlign.center, style: T.title(24)),
+              const SizedBox(height: 14),
+              ...children,
+            ],
+          ),
         ),
       ),
     );
