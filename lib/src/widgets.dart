@@ -150,6 +150,7 @@ class RoundTool extends StatelessWidget {
     this.badge,
     this.enabled = true,
     this.highlighted = false,
+    this.labelColor,
   });
 
   final IconData icon;
@@ -158,6 +159,9 @@ class RoundTool extends StatelessWidget {
   final String? badge;
   final bool enabled;
   final bool highlighted;
+
+  /// Colour of the caption under the button (for dark screens). Defaults to muted.
+  final Color? labelColor;
 
   @override
   Widget build(BuildContext context) {
@@ -215,7 +219,7 @@ class RoundTool extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               label,
-              style: T.body(13, weight: FontWeight.w600, color: C.muted),
+              style: T.body(13, weight: FontWeight.w600, color: labelColor ?? C.muted),
             ),
           ],
         ),
@@ -226,15 +230,23 @@ class RoundTool extends StatelessWidget {
 
 /// Plain icon button in the brand blue (back arrow, settings gear...).
 class BlueIconButton extends StatelessWidget {
-  const BlueIconButton({super.key, required this.icon, required this.onTap, required this.tooltip, this.size = 30});
+  const BlueIconButton({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    required this.tooltip,
+    this.size = 30,
+    this.color = C.blue,
+  });
   final IconData icon;
   final VoidCallback onTap;
   final String tooltip;
   final double size;
+  final Color color;
 
   @override
   Widget build(BuildContext context) =>
-      IconButton(onPressed: onTap, tooltip: tooltip, iconSize: size, color: C.blue, icon: Icon(icon));
+      IconButton(onPressed: onTap, tooltip: tooltip, iconSize: size, color: color, icon: Icon(icon));
 }
 
 class StarIcon extends StatelessWidget {
