@@ -95,8 +95,8 @@ Future<String?> showBrandSettings(
         ),
         if (!inGame) ...[
           const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
             children: [
               TextButton(onPressed: () => openLegalPage(LegalPage.privacy), child: const Text('Privacy Policy')),
               TextButton(onPressed: () => openLegalPage(LegalPage.terms), child: const Text('Terms')),

@@ -2,7 +2,8 @@
 
 * `DailyChallengesPage`: `coins` is optional (no chip), `resultLabel` / `resultIcon`
   for the solved-day button ("Play again"), and a `footer` under the Play button.
-* `showBrandSettings`: `sections`, cards shown under the switch panel.
+* `showBrandSettings`: `sections`, cards shown under the switch panel; the legal links wrap on narrow screens.
+* `DialogCard` scrolls when its content is taller than the screen.
 
 ## 0.13.0
 
