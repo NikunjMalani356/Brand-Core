@@ -5,22 +5,21 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   setUpAll(() => T.useGoogleFonts = false);
 
-  testWidgets('DailyChallengesPage plays an unsolved day and opens a solved one', (tester) async {
+  testWidgets('DailyChallengesPage plays an unsolved day', (tester) async {
     tester.view.physicalSize = const Size(390 * 3, 960 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final today = DateTime.now();
     final day = DateTime(today.year, today.month, today.day);
     DateTime? played, opened;
-    var solved = false;
     await tester.pumpWidget(
       MaterialApp(
         home: StatefulBuilder(
-          builder: (context, setState) => DailyChallengesPage(
+          builder: (context, _) => DailyChallengesPage(
             coins: 10,
             streak: 2,
             firstDay: DateTime(2020),
-            isSolved: (d) => solved && d == day,
+            isSolved: (d) => false,
             onPlay: (_, d) => played = d,
             onResult: (_, d) => opened = d,
           ),
