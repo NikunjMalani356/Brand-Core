@@ -13,6 +13,7 @@ Math Solitaire, Math Sort Tube, Number Match and Cross Math.
 | `src/ads.dart` | `AdService` + `AdPolicy`: banner, rewarded, interstitial; Remote Config `isEnable` and ad unit ids |
 | `src/banner_slot.dart` | `BannerSlot`: 320 × 50 banner pinned to the bottom of a screen |
 | `src/family.dart` | `familyGames` list and `FamilyGamesCard` ("More math games from us") |
+| `src/daily_page.dart` | `DailyChallengesPage`, `monthNames`, `prettyDate` |
 | `src/album.dart` | `PictureAlbumPage` (Picture Reveal album) |
 | `src/shell.dart` | `HomeShell` (2-3 tabs, tab bar, one banner) and `HomeLayout` (shared Main tab) |
 | `src/splash.dart` | `BrandSplash` ("Vayro Games" text splash, then the app icon with the first-launch Privacy / Terms dialog), `TextSplash`, `IconSplash`, `ConsentCard`, `openLegalPage` (URLs from Remote Config `privacy` / `terms`) |

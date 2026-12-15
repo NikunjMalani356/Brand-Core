@@ -1,3 +1,10 @@
+## 0.11.0
+
+* `DailyChallengesPage`: the Daily Challenge tab (month calendar, medals, streak,
+  Play / Result button) every game had as its own copy. The game passes coins,
+  streak, the first day, `isSolved`, `onPlay` and `onResult`.
+* `monthNames` and `prettyDate`.
+
 ## 0.10.0
 
 * `PictureAlbumPage`: the Picture Reveal album every game showed as its own copy.

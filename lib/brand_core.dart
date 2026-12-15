@@ -18,6 +18,7 @@ export 'src/banner_slot.dart';
 export 'src/connectivity_service.dart';
 export 'src/consent.dart';
 export 'src/daily.dart';
+export 'src/daily_page.dart';
 export 'src/effects.dart';
 export 'src/family.dart';
 export 'src/key_value_store.dart';
